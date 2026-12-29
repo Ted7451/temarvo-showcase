@@ -5,7 +5,7 @@
  const I=window.TEMARVO_I18N,lang=I.language(document.documentElement.lang),tr=lang==="tr",t=(a,b)=>tr?a:I.text(b,lang);
  const $=id=>document.getElementById(id),page=document.body.dataset.page;
  const home=I.file(lang,"home"),cartUrl=I.file(lang,"cart"),prodUrl=k=>I.file(lang,"product")+"?demo="+encodeURIComponent(k),previewUrl=k=>"viewer.html?demo="+encodeURIComponent(k)+"&lang="+lang;
- const catLabel=d=>cats[d.category]?.[lang]||d.category,description=d=>({tr:d.descriptionTr,en:d.descriptionEn,de:d.descriptionDe,ru:d.descriptionRu}[lang]||d.descriptionEn),tier=d=>d.premium?t("Premium","Premium"):t("Standart","Standard");
+ const catLabel=d=>cats[d.category]?.[lang]||d.category,description=d=>(d["description"+lang[0].toUpperCase()+lang.slice(1)]||d.descriptionEn),tier=d=>d.premium?t("Premium","Premium"):t("Standart","Standard");
  const fmt=n=>core.fmt(n,lang),price=d=>fmt(core.price(d)),esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
  const storageKey="temarvo-selection-v2";
  let cart=[];

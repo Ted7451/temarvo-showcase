@@ -1,10 +1,10 @@
 "use strict";
-(() => {
+(async () => {
  const data=window.TEMARVO_DEMOS||{},I=window.TEMARVO_I18N;
- function replacePicker(el,lang,href){if(!el)return;const d=document.createElement('details');d.className='lang-picker';const summary=document.createElement('summary');summary.setAttribute('aria-label',lang==='tr'?'Dil':I.text('Language',lang));summary.textContent=lang.toUpperCase()+' ▾';const opt=document.createElement('div');opt.className='lang-options';for(const [l,label] of Object.entries(I.languages)){const a=document.createElement('a');a.href=href(l);a.hreflang=l;a.lang=l;a.textContent=label;if(l===lang)a.setAttribute('aria-current','page');opt.append(a);}d.append(summary,opt);el.replaceWith(d);}
+ function replacePicker(el,lang,href){if(!el)return;const d=document.createElement('details');d.className='lang-picker';const summary=document.createElement('summary');summary.setAttribute('aria-label',lang==='tr'?'Dil':I.text('Language',lang));summary.textContent=lang.toUpperCase()+' ▾';const opt=document.createElement('div');opt.className='lang-options';for(const [l,label] of Object.entries(I.languages)){const a=document.createElement('a');a.href=href(l);a.hreflang=l;a.lang=l;a.dir=I.direction(l);a.textContent=label;if(l===lang)a.setAttribute('aria-current','page');opt.append(a);}d.append(summary,opt);el.replaceWith(d);}
  const params=new URLSearchParams(location.search),requested=params.get("demo");
  const key=Object.hasOwn(data,requested)?requested:"business", lang=I.language(params.get("lang")||document.documentElement.lang),tr=lang==="tr",local=(a,b)=>tr?a:I.text(b,lang);
- const demo=data[key];if(!demo)return;
+ const demo=data[key];if(!demo)return;await I.load(lang,"assets/").catch(()=>{});document.documentElement.dir=I.direction(lang);
  const price=d=>I.price(d.premium?2990:1990,lang);
  const plan=d=>d.premium?local("Premium","Premium"):local("Standart","Standard");
  const catalog=I.file(lang,"home");
