@@ -5,7 +5,7 @@
  const params=new URLSearchParams(location.search),requested=params.get("demo");
  const key=Object.hasOwn(data,requested)?requested:"business", lang=I.language(params.get("lang")||document.documentElement.lang),tr=lang==="tr",local=(a,b)=>tr?a:I.text(b,lang);
  const demo=data[key];if(!demo)return;const earlyFrame=document.querySelector("#demo-frame");if(earlyFrame)earlyFrame.src="demos/"+key+".html?lang="+lang;await I.load(lang,"assets/").catch(()=>{});document.documentElement.dir=I.direction(lang);
- const price=d=>I.price(d.premium?2990:1990,lang);
+ const FX=window.TEMARVO_MONEY,price=d=>FX.format(d.premium?2990:1990,lang);
  const plan=d=>d.premium?local("Premium","Premium"):local("Standart","Standard");
  const catalog=I.file(lang,"home");
  const sales=I.file(lang,"product");
@@ -24,7 +24,7 @@
    document.documentElement.lang=lang;document.title="TEMARVO "+demo.name+" | "+local("Canlı demo","Live demo");document.querySelector(".skip").textContent=local("Önizlemeye geç","Skip to preview");document.querySelector(".viewer-device").setAttribute("aria-label",local("Önizleme boyutu","Preview size"));
    const t=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
    t("back-gallery",local("← Temalar","← Themes"));t("demo-title","TEMARVO "+demo.name);
-   t("current-plan",plan(demo));t("current-price",price(demo));t("demo-direct",local("Tam ekran ↗","Full page ↗"));
+   t("current-plan",plan(demo));FX.bind(document.getElementById("current-price"),demo.premium?2990:1990,lang);t("demo-direct",local("Tam ekran ↗","Full page ↗"));
    t("demo-buy",local("Tema detayları ve sepet","Theme details & cart"));
    t("viewer-note",local("Etkileşimli statik demo · Gerçek WooCommerce siparişi veya ödeme işlemi yoktur.","Interactive static demo · No real WooCommerce checkout or payment."));
    t("theme-select-label",local("Tema","Theme"));t("device-desktop",local("Masaüstü","Desktop"));t("device-tablet",local("Tablet","Tablet"));t("device-mobile",local("Mobil","Mobile"));
@@ -38,6 +38,7 @@
      const width=b.dataset.width;if(!["100%","768px","390px","320px"].includes(width))return;
      frame.style.width=width;controls.forEach(c=>c.setAttribute("aria-pressed",String(c===b)));
    }));
+   FX.init(lang,()=>{if(select)for(const opt of select.options){const d=data[opt.value];if(d)opt.textContent=d.name+" · "+price(d);}});
    return;
  }
  if(document.querySelector("#selected-theme")){

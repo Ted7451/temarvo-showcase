@@ -6,7 +6,7 @@
  const $=id=>document.getElementById(id),page=document.body.dataset.page;
  const home=I.file(lang,"home"),cartUrl=I.file(lang,"cart"),prodUrl=k=>I.file(lang,"product")+"?demo="+encodeURIComponent(k),previewUrl=k=>"viewer.html?demo="+encodeURIComponent(k)+"&lang="+lang;
  const catLabel=d=>cats[d.category]?.[lang]||d.category,description=d=>(d["description"+lang[0].toUpperCase()+lang.slice(1)]||d.descriptionEn),tier=d=>d.premium?t("Premium","Premium"):t("Standart","Standard");
- const fmt=n=>core.fmt(n,lang),price=d=>fmt(core.price(d)),esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+ const FX=window.TEMARVO_MONEY,fmt=n=>FX.format(n,lang),price=d=>fmt(core.price(d)),esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
  const storageKey="temarvo-selection-v2";
  let cart=[];
  try{cart=core.sanitize(data,JSON.parse(localStorage.getItem(storageKey)||"[]"));}catch{}
@@ -43,7 +43,7 @@
  const account=core.accountLink(config);if(account)document.querySelectorAll("[data-account]").forEach(a=>{a.href=account;});
  else document.querySelectorAll("[data-account]").forEach(a=>{a.textContent=t("Hesabım (yakında)","Account (coming soon)");a.title=t("Müşteri paneli resmî satış altyapısı açıldığında etkinleşecek.","Customer account will be available when official sales are enabled.");});
  function dynamicCard(key,d){
-   return '<article class="theme-card" data-key="'+key+'"><div class="card-media"><a href="'+esc(prodUrl(key))+'"><img src="assets/images/demo-'+key+'.webp" alt="'+esc(d.name)+'" loading="lazy" decoding="async" width="506" height="335"></a><span class="badge '+(d.premium?"badge-premium":"")+'">'+tier(d)+'</span><a class="card-preview" href="'+esc(previewUrl(key))+'">'+t("Canlı demo ↗","Live demo ↗")+'</a></div><div class="card-body"><div class="card-category">'+esc(catLabel(d))+'</div><h3><a href="'+esc(prodUrl(key))+'">TEMARVO '+esc(d.name)+'</a></h3><p class="card-desc">'+esc(description(d))+'</p><div class="card-price-line"><div><span class="card-price">'+price(d)+'</span><span class="card-price-caption">'+t("Tema katalog fiyatı","Listed theme price")+'</span></div><button class="card-add" type="button" data-add="'+key+'">'+t("+ Sepete ekle","+ Add to cart")+'</button></div><div class="card-bottom-links"><a href="'+esc(prodUrl(key))+'">'+t("Ürün detayları →","Product details →")+'</a><a href="'+esc(previewUrl(key))+'">'+t("Demoyu aç","Open demo")+'</a></div></div></article>';
+   return '<article class="theme-card" data-key="'+key+'"><div class="card-media"><a href="'+esc(prodUrl(key))+'"><img src="assets/images/demo-'+key+'.webp" alt="'+esc(d.name)+'" loading="lazy" decoding="async" width="506" height="335"></a><span class="badge '+(d.premium?"badge-premium":"")+'">'+tier(d)+'</span><a class="card-preview" href="'+esc(previewUrl(key))+'">'+t("Canlı demo ↗","Live demo ↗")+'</a></div><div class="card-body"><div class="card-category">'+esc(catLabel(d))+'</div><h3><a href="'+esc(prodUrl(key))+'">TEMARVO '+esc(d.name)+'</a></h3><p class="card-desc">'+esc(description(d))+'</p><div class="card-price-line"><div><span class="card-price" data-tvm-try="'+core.price(d)+'">'+price(d)+'</span><span class="card-price-caption">'+t("Tema katalog fiyatı","Listed theme price")+'</span></div><button class="card-add" type="button" data-add="'+key+'">'+t("+ Sepete ekle","+ Add to cart")+'</button></div><div class="card-bottom-links"><a href="'+esc(prodUrl(key))+'">'+t("Ürün detayları →","Product details →")+'</a><a href="'+esc(previewUrl(key))+'">'+t("Demoyu aç","Open demo")+'</a></div></div></article>';
  }
  const params=new URLSearchParams(location.search);
  if(page==="catalog"){
@@ -91,7 +91,7 @@
    document.title="TEMARVO "+d.name+" | "+t("WordPress Tema Detayı","WordPress Theme Details");
    ["crumb-theme","product-title"].forEach(id=>$(id).textContent="TEMARVO "+d.name);
    $("product-description").textContent=description(d);$("product-summary").textContent=description(d);
-   $("product-price").textContent=price(d);$("product-tier").textContent=tier(d)+" · "+catLabel(d);$("product-tier").classList.toggle("premium",d.premium);
+   FX.bind($("product-price"),core.price(d),lang);$("product-tier").textContent=tier(d)+" · "+catLabel(d);$("product-tier").classList.toggle("premium",d.premium);
    $("product-image").src="assets/images/demo-"+key+(d.premium?"-hero":"")+".webp";$("product-image").addEventListener("error",()=>{$("product-image").src="assets/images/demo-"+key+".webp"},{once:true});$("product-image").alt="TEMARVO "+d.name+" "+t("örnek sektör görseli","illustrative industry image");
    ["product-preview","product-live"].forEach(id=>$(id).href=previewUrl(key));$("product-add").dataset.add=key;
    $("buy-now").addEventListener("click",()=>{select(key,false);location.href=cartUrl;});
@@ -109,10 +109,10 @@
  function renderCart(){
    if(page!=="cart")return;
    $("cart-list").innerHTML=cart.map(k=>{
-      const d=data[k];return '<article class="cart-item"><a href="'+esc(prodUrl(k))+'"><img src="assets/images/demo-'+k+'.webp" alt="'+esc(d.name)+'" width="124" height="84"></a><div><h3><a href="'+esc(prodUrl(k))+'">TEMARVO '+esc(d.name)+'</a></h3><p class="muted">'+esc(catLabel(d))+" · "+tier(d)+'</p><div class="cart-item-actions"><a href="'+esc(previewUrl(k))+'">'+t("Canlı demo","Live demo")+'</a><button class="remove-btn" type="button" data-remove="'+k+'">'+t("Kaldır","Remove")+'</button></div></div><span class="cart-item-price">'+price(d)+'</span></article>';
+      const d=data[k];return '<article class="cart-item"><a href="'+esc(prodUrl(k))+'"><img src="assets/images/demo-'+k+'.webp" alt="'+esc(d.name)+'" width="124" height="84"></a><div><h3><a href="'+esc(prodUrl(k))+'">TEMARVO '+esc(d.name)+'</a></h3><p class="muted">'+esc(catLabel(d))+" · "+tier(d)+'</p><div class="cart-item-actions"><a href="'+esc(previewUrl(k))+'">'+t("Canlı demo","Live demo")+'</a><button class="remove-btn" type="button" data-remove="'+k+'">'+t("Kaldır","Remove")+'</button></div></div><span class="cart-item-price" data-tvm-try="'+core.price(d)+'">'+price(d)+'</span></article>';
    }).join("");
    $("cart-empty").hidden=cart.length!==0;$("summary-count").textContent=String(cart.length);
-   $("cart-subtotal").textContent=$("cart-total").textContent=fmt(core.total(data,cart));
+   FX.bind($("cart-subtotal"),core.total(data,cart),lang);FX.bind($("cart-total"),core.total(data,cart),lang);
    const checkout=core.checkoutLink(config,cart,data);$("checkout-link").hidden=!checkout;$("checkout-disabled").hidden=!!checkout;
    if(checkout){$("checkout-link").href=checkout;$("checkout-notice").innerHTML="<strong>"+t("Resmî sipariş ekranı","Official checkout")+"</strong>"+t("Sunucuda ürünler ve fiyatlar doğrulanacaktır. Yalnızca resmî ekrandaki banka bilgilerini kullanın.","Products and prices will be verified by the server. Use only the bank details shown at official checkout.");}
    $("copy-cart").disabled=cart.length===0;$("copy-area").hidden=cart.length===0;$("cart-text").value=summaryText();
@@ -122,5 +122,5 @@
    $("copy-cart").addEventListener("click",async()=>{if(!cart.length)return;try{await navigator.clipboard.writeText(summaryText());$("cart-status").textContent=t("Seçim özeti kopyalandı. Sipariş veya ödeme oluşturulmadı.","Selection summary copied. No order or payment was created.");}catch{$("copy-area").open=true;$("cart-text").focus();$("cart-text").select();$("cart-status").textContent=t("Özet metni seçildi; kopyalayabilirsiniz.","The summary text is selected for copying.");}});
  }
  window.addEventListener("storage",event=>{if(event.key===storageKey){try{cart=core.sanitize(data,JSON.parse(event.newValue||"[]"));}catch{cart=[];}refreshButtons();renderCart();}});
- refreshButtons();
+ refreshButtons();FX.init(lang,renderCart);
 })();
