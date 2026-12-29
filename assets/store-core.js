@@ -5,8 +5,8 @@
 })(typeof window!=='undefined'?window:this,function(){
   'use strict';
   const price=d=>d.premium?2990:1990;
-  const fmt=(n,lang='tr')=>new Intl.NumberFormat(lang==='tr'?'tr-TR':'en-US',{maximumFractionDigits:0}).format(n)+' TL';
-  const normalize=s=>String(s??'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').trim();
+  const fmt=(n,lang='tr')=>new Intl.NumberFormat(({tr:'tr-TR',en:'en-US',de:'de-DE',ru:'ru-RU'}[lang]||'en-US'),{maximumFractionDigits:0}).format(n)+' TL';
+  const normalize=s=>String(s??'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/ß/g,'ss').trim();
   const valid=(data,key)=>typeof key==='string'&&Object.prototype.hasOwnProperty.call(data,key);
   const sanitize=(data,items)=>Array.isArray(items)?[...new Set(items.filter(k=>valid(data,k)))]:[];
   const total=(data,items)=>sanitize(data,items).reduce((n,k)=>n+price(data[k]),0);
@@ -15,7 +15,7 @@
     const rows=Object.entries(data).filter(([k,d])=>
       (category==='all'||d.category===category)&&
       (tier==='all'||(tier==='premium'?d.premium:!d.premium))&&
-      words.every(w=>normalize([k,d.name,d.descriptionTr,d.descriptionEn,d.category,labels[d.category]?.tr,labels[d.category]?.en,labels[d.category]?.terms].join(' ')).includes(w))
+      words.every(w=>normalize([k,d.name,d.descriptionTr,d.descriptionEn,d.descriptionDe,d.descriptionRu,d.searchLocalized,d.category,labels[d.category]?.tr,labels[d.category]?.en,labels[d.category]?.de,labels[d.category]?.ru,labels[d.category]?.terms].join(' ')).includes(w))
     );
     if(sort==='name')rows.sort((a,b)=>a[1].name.localeCompare(b[1].name,'tr'));
     if(sort==='price-asc')rows.sort((a,b)=>price(a[1])-price(b[1]));

@@ -1,15 +1,16 @@
 "use strict";
 (() => {
- const data=window.TEMARVO_DEMOS||{};
+ const data=window.TEMARVO_DEMOS||{},I=window.TEMARVO_I18N;
+ function replacePicker(el,lang,href){if(!el)return;const d=document.createElement('details');d.className='lang-picker';const summary=document.createElement('summary');summary.setAttribute('aria-label',lang==='tr'?'Dil':I.text('Language',lang));summary.textContent=lang.toUpperCase()+' ▾';const opt=document.createElement('div');opt.className='lang-options';for(const [l,label] of Object.entries(I.languages)){const a=document.createElement('a');a.href=href(l);a.hreflang=l;a.lang=l;a.textContent=label;if(l===lang)a.setAttribute('aria-current','page');opt.append(a);}d.append(summary,opt);el.replaceWith(d);}
  const params=new URLSearchParams(location.search),requested=params.get("demo");
- const key=Object.hasOwn(data,requested)?requested:"business", tr=params.has("lang")?params.get("lang")!=="en":document.documentElement.lang!=="en";
+ const key=Object.hasOwn(data,requested)?requested:"business", lang=I.language(params.get("lang")||document.documentElement.lang),tr=lang==="tr",local=(a,b)=>tr?a:I.text(b,lang);
  const demo=data[key];if(!demo)return;
- const price=d=>d.premium?"2.990 TL":"1.990 TL";
- const plan=d=>d.premium?"Premium":tr?"Standart":"Standard";
- const catalog=tr?"index-tr.html":"index.html";
- const sales=tr?"product.html":"product-en.html";
- const makeViewer=k=>"viewer.html?demo="+encodeURIComponent(k)+"&lang="+(tr?"tr":"en");
- const makeOffer=k=>sales+"?demo="+encodeURIComponent(k)+"&lang="+(tr?"tr":"en");
+ const price=d=>I.price(d.premium?2990:1990,lang);
+ const plan=d=>d.premium?local("Premium","Premium"):local("Standart","Standard");
+ const catalog=I.file(lang,"home");
+ const sales=I.file(lang,"product");
+ const makeViewer=k=>"viewer.html?demo="+encodeURIComponent(k)+"&lang="+lang;
+ const makeOffer=k=>sales+"?demo="+encodeURIComponent(k)+"&lang="+lang;
  const frame=document.querySelector("#demo-frame");
  const select=document.querySelector("#theme-select");
  if(select){
@@ -20,15 +21,15 @@
    select.value=key;
  }
  if(frame){
-   document.documentElement.lang=tr?"tr":"en";
+   document.documentElement.lang=lang;document.title="TEMARVO "+demo.name+" | "+local("Canlı demo","Live demo");document.querySelector(".skip").textContent=local("Önizlemeye geç","Skip to preview");document.querySelector(".viewer-device").setAttribute("aria-label",local("Önizleme boyutu","Preview size"));
    const t=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
-   t("back-gallery",tr?"← Temalar":"← Themes");t("demo-title","TEMARVO "+demo.name);
-   t("current-plan",plan(demo));t("current-price",price(demo));t("demo-direct",tr?"Tam ekran ↗":"Full page ↗");
-   t("demo-buy",tr?"Tema detayları ve sepet":"Theme details & cart");
-   t("viewer-note",tr?"Etkileşimli statik demo · Gerçek WooCommerce siparişi veya ödeme işlemi yoktur.":"Interactive static demo · No real WooCommerce checkout or payment.");
-   t("theme-select-label",tr?"Tema":"Theme");t("device-desktop",tr?"Masaüstü":"Desktop");t("device-tablet",tr?"Tablet":"Tablet");t("device-mobile",tr?"Mobil":"Mobile");
-   const langLink=document.querySelector("#viewer-lang");if(langLink){langLink.textContent=tr?"EN":"TR";langLink.href="viewer.html?demo="+key+"&lang="+(tr?"en":"tr");}
-   frame.src="demos/"+key+".html?lang="+(tr?"tr":"en");frame.title="TEMARVO "+demo.name+(tr?" tasarım önizlemesi":" design preview");
+   t("back-gallery",local("← Temalar","← Themes"));t("demo-title","TEMARVO "+demo.name);
+   t("current-plan",plan(demo));t("current-price",price(demo));t("demo-direct",local("Tam ekran ↗","Full page ↗"));
+   t("demo-buy",local("Tema detayları ve sepet","Theme details & cart"));
+   t("viewer-note",local("Etkileşimli statik demo · Gerçek WooCommerce siparişi veya ödeme işlemi yoktur.","Interactive static demo · No real WooCommerce checkout or payment."));
+   t("theme-select-label",local("Tema","Theme"));t("device-desktop",local("Masaüstü","Desktop"));t("device-tablet",local("Tablet","Tablet"));t("device-mobile",local("Mobil","Mobile"));
+   replacePicker(document.querySelector("#viewer-lang"),lang,l=>"viewer.html?demo="+encodeURIComponent(key)+"&lang="+l);
+   frame.src="demos/"+key+".html?lang="+lang;frame.title="TEMARVO "+demo.name+(local(" tasarım önizlemesi"," design preview"));
    document.querySelector("#demo-direct").href=frame.getAttribute("src");
    document.querySelector("#demo-buy").href=makeOffer(key);
    document.querySelector("#back-gallery").href=catalog+"#catalog";
@@ -52,6 +53,6 @@
    };
    render(key);select?.addEventListener("change",()=>render(select.value));
    const copy=document.querySelector("#copy-request");
-   copy?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(document.querySelector("#request-text").value);document.querySelector("#copy-note").textContent=tr?"Metin kopyalandı. Henüz bir sipariş veya ödeme oluşturulmadı.":"Text copied. No order or payment was created.";}catch{document.querySelector("#request-text").focus();document.querySelector("#request-text").select();document.querySelector("#copy-note").textContent=tr?"Metni seçip kopyalayabilirsiniz.":"Select and copy the text.";}}); 
+   copy?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(document.querySelector("#request-text").value);document.querySelector("#copy-note").textContent=local("Metin kopyalandı. Henüz bir sipariş veya ödeme oluşturulmadı.","Text copied. No order or payment was created.");}catch{document.querySelector("#request-text").focus();document.querySelector("#request-text").select();document.querySelector("#copy-note").textContent=local("Metni seçip kopyalayabilirsiniz.","Select and copy the text.");}}); 
  }
 })();

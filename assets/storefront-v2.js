@@ -2,10 +2,10 @@
 (()=>{
  const data=window.TEMARVO_DEMOS||{}, cats=window.TEMARVO_CATEGORIES||{}, offerings=window.TEMARVO_OFFERINGS||{}, config=window.TEMARVO_STORE_CONFIG||{}, core=window.TEMARVO_STORE_CORE;
  if(!core||!Object.keys(data).length)return;
- const tr=document.documentElement.lang!=="en",lang=tr?"tr":"en",t=(a,b)=>tr?a:b;
+ const I=window.TEMARVO_I18N,lang=I.language(document.documentElement.lang),tr=lang==="tr",t=(a,b)=>tr?a:I.text(b,lang);
  const $=id=>document.getElementById(id),page=document.body.dataset.page;
- const home=tr?"index-tr.html":"index.html",cartUrl=tr?"cart.html":"cart-en.html",prodUrl=k=>(tr?"product.html":"product-en.html")+"?demo="+encodeURIComponent(k),previewUrl=k=>"viewer.html?demo="+encodeURIComponent(k)+"&lang="+lang;
- const catLabel=d=>cats[d.category]?.[lang]||d.category,description=d=>tr?d.descriptionTr:d.descriptionEn,tier=d=>d.premium?"Premium":t("Standart","Standard");
+ const home=I.file(lang,"home"),cartUrl=I.file(lang,"cart"),prodUrl=k=>I.file(lang,"product")+"?demo="+encodeURIComponent(k),previewUrl=k=>"viewer.html?demo="+encodeURIComponent(k)+"&lang="+lang;
+ const catLabel=d=>cats[d.category]?.[lang]||d.category,description=d=>({tr:d.descriptionTr,en:d.descriptionEn,de:d.descriptionDe,ru:d.descriptionRu}[lang]||d.descriptionEn),tier=d=>d.premium?t("Premium","Premium"):t("Standart","Standard");
  const fmt=n=>core.fmt(n,lang),price=d=>fmt(core.price(d)),esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
  const storageKey="temarvo-selection-v2";
  let cart=[];
@@ -54,14 +54,16 @@
    let limit=12,rows=[];
    search.value=params.get("q")?.slice(0,100)||"";heroSearch.value=search.value;
    document.querySelectorAll("[name=tier]").forEach(r=>r.checked=r.value===themeTier);
+   const syncLanguages=()=>{document.querySelectorAll("[data-lang-target]").forEach(a=>{const p=new URLSearchParams;if(category!=="all")p.set("category",category);if(themeTier!=="all")p.set("tier",themeTier);if(search.value.trim())p.set("q",search.value.trim());if(sort.value!=="featured")p.set("sort",sort.value);a.href=I.file(a.dataset.langTarget,"home")+(p.size?"?"+p:"")+(location.hash||"");});};
+   if(["featured","name","price-asc","price-desc","premium"].includes(params.get("sort")))sort.value=params.get("sort");
    const updateUrl=()=>{try{const url=new URL(location.href);if(category==="all")url.searchParams.delete("category");else url.searchParams.set("category",category);if(themeTier==="all")url.searchParams.delete("tier");else url.searchParams.set("tier",themeTier);history.replaceState(null,"",url);}catch{}};
    function apply(reset=true){
-     if(reset)limit=12;
+     if(reset)limit=12;syncLanguages();
      rows=core.filter(data,{query:search.value,category,tier:themeTier,sort:sort.value,labels:cats});
      const show=new Set(rows.slice(0,limit).map(([k])=>k));
      for(const [k,el] of cards)el.hidden=!show.has(k);
      for(const [k] of rows)grid.append(cards.get(k));
-     $("result-count").textContent=rows.length+" "+t("tema","themes")+(rows.length>limit?" · "+limit+" "+t("gösteriliyor","shown"):"");
+     $("result-count").textContent=I.count(rows.length,lang)+(rows.length>limit?" · "+limit+" "+t("gösteriliyor","shown"):"");
      $("empty-results").hidden=rows.length!==0;
      $("load-more").hidden=rows.length<=limit;
      $("load-more").textContent=t("Daha fazla tema göster","Show more themes")+" ("+Math.min(12,Math.max(0,rows.length-limit))+")";
@@ -93,8 +95,8 @@
    $("product-image").src="assets/images/demo-"+key+(d.premium?"-hero":"")+".webp";$("product-image").addEventListener("error",()=>{$("product-image").src="assets/images/demo-"+key+".webp"},{once:true});$("product-image").alt="TEMARVO "+d.name+" "+t("örnek sektör görseli","illustrative industry image");
    ["product-preview","product-live"].forEach(id=>$(id).href=previewUrl(key));$("product-add").dataset.add=key;
    $("buy-now").addEventListener("click",()=>{select(key,false);location.href=cartUrl;});
-   const enLink=document.querySelector("[data-language]");if(enLink)enLink.href=(tr?"product-en.html":"product.html")+"?demo="+encodeURIComponent(key);
-   const titles=offerings[key]?.[lang]||[],featureDescriptions=tr?["Sektöre göre hazırlanmış örnek içerik alanı.","Düzenlenebilir sayfa düzeni ve görsel sunum.","İhtiyaca göre uyarlanabilen başlangıç bölümü."]:["Example content section for this industry.","Editable page layout and visual presentation.","Starter section you can adapt to your needs."];
+   document.querySelectorAll("[data-lang-target]").forEach(a=>a.href=I.file(a.dataset.langTarget,"product")+"?demo="+encodeURIComponent(key));
+   const titles=offerings[key]?.[lang]||[],featureDescriptions=tr?["Sektöre göre hazırlanmış örnek içerik alanı.","Düzenlenebilir sayfa düzeni ve görsel sunum.","İhtiyaca göre uyarlanabilen başlangıç bölümü."]:["Example content section for this industry.","Editable page layout and visual presentation.","Starter section you can adapt to your needs."].map(v=>I.text(v,lang));
    $("product-features").innerHTML=[...titles.map((title,i)=>[title,featureDescriptions[i%3]]),[t("Mobil önizleme","Responsive preview"),t("Masaüstü, tablet ve mobil genişlik seçenekleri.","Desktop, tablet and mobile widths.")]].map(([a,b])=>'<article class="feature-box"><strong>'+esc(a)+'</strong><span>'+esc(b)+'</span></article>').join("");
    const related=Object.entries(data).filter(([k,x])=>k!==key&&x.category===d.category);
    if(related.length<3)for(const item of Object.entries(data))if(item[0]!==key&&!related.some(([k])=>k===item[0])&&related.length<3)related.push(item);
