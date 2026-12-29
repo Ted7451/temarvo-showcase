@@ -4,7 +4,7 @@
  if(!core||!Object.keys(data).length)return;
  const I=window.TEMARVO_I18N,lang=I.language(document.documentElement.lang),tr=lang==="tr",t=(a,b)=>tr?a:I.text(b,lang);
  const $=id=>document.getElementById(id),page=document.body.dataset.page;
- const home=I.file(lang,"home"),cartUrl=I.file(lang,"cart"),prodUrl=k=>I.file(lang,"product")+"?demo="+encodeURIComponent(k),previewUrl=k=>"viewer.html?demo="+encodeURIComponent(k)+"&lang="+lang;
+ const home=I.file(lang,"home"),cartUrl=I.file(lang,"cart"),prodUrl=k=>I.productFile(lang,k),previewUrl=k=>"viewer.html?demo="+encodeURIComponent(k)+"&lang="+lang+(window.TEMARVO_REGION?.queryCurrency(lang)||"");
  const catLabel=d=>cats[d.category]?.[lang]||d.category,description=d=>(d["description"+lang[0].toUpperCase()+lang.slice(1)]||d.descriptionEn),tier=d=>d.premium?t("Premium","Premium"):t("Standart","Standard");
  const FX=window.TEMARVO_MONEY,fmt=n=>FX.format(n,lang),price=d=>fmt(core.price(d)),esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
  const storageKey="temarvo-selection-v2";
@@ -84,19 +84,21 @@
    const sidebar=$("filter-sidebar"),filterToggle=sidebar.querySelector(".filter-toggle");
    filterToggle.addEventListener("click",()=>{const open=filterToggle.getAttribute("aria-expanded")!=="true";filterToggle.setAttribute("aria-expanded",String(open));sidebar.classList.toggle("open",open);});
    document.addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();search.scrollIntoView({block:"center"});search.focus();}});
+   document.querySelectorAll('a[href^="viewer.html?demo="]').forEach(a=>{const u=new URL(a.href);const c=window.TEMARVO_REGION?.queryCurrency(lang);if(c)u.search+=c;a.href=u.href;});
    apply();
  }
  if(page==="product"){
-   const requested=params.get("demo"),key=core.valid(data,requested)?requested:"business",d=data[key];
-   document.title="TEMARVO "+d.name+" | "+t("WordPress Tema Detayı","WordPress Theme Details");
+   const requested=document.body.dataset.theme||params.get("demo"),key=core.valid(data,requested)?requested:"business",d=data[key];
+   if(!document.body.dataset.theme)document.title="TEMARVO "+d.name+" | "+t("WordPress Tema Detayı","WordPress Theme Details");
    ["crumb-theme","product-title"].forEach(id=>$(id).textContent="TEMARVO "+d.name);
    $("product-description").textContent=description(d);$("product-summary").textContent=description(d);
    FX.bind($("product-price"),core.price(d),lang);$("product-tier").textContent=tier(d)+" · "+catLabel(d);$("product-tier").classList.toggle("premium",d.premium);
    $("product-image").src="assets/images/demo-"+key+(d.premium?"-hero":"")+".webp";$("product-image").addEventListener("error",()=>{$("product-image").src="assets/images/demo-"+key+".webp"},{once:true});$("product-image").alt="TEMARVO "+d.name+" "+t("örnek sektör görseli","illustrative industry image");
    ["product-preview","product-live"].forEach(id=>$(id).href=previewUrl(key));$("product-add").dataset.add=key;
    $("buy-now").addEventListener("click",()=>{select(key,false);location.href=cartUrl;});
-   document.querySelectorAll("[data-lang-target]").forEach(a=>a.href=I.file(a.dataset.langTarget,"product")+"?demo="+encodeURIComponent(key));
+   document.querySelectorAll("[data-lang-target]").forEach(a=>a.href=I.productFile(a.dataset.langTarget,key));
    const titles=offerings[key]?.[lang]||[],featureDescriptions=tr?["Sektöre göre hazırlanmış örnek içerik alanı.","Düzenlenebilir sayfa düzeni ve görsel sunum.","İhtiyaca göre uyarlanabilen başlangıç bölümü."]:["Example content section for this industry.","Editable page layout and visual presentation.","Starter section you can adapt to your needs."].map(v=>I.text(v,lang));
+   if(!document.body.dataset.theme){const canonical=document.querySelector("link[rel=canonical]");if(canonical)canonical.href=new URL(I.productFile(lang,key),location.href).href;}
    $("product-features").innerHTML=[...titles.map((title,i)=>[title,featureDescriptions[i%3]]),[t("Mobil önizleme","Responsive preview"),t("Masaüstü, tablet ve mobil genişlik seçenekleri.","Desktop, tablet and mobile widths.")]].map(([a,b])=>'<article class="feature-box"><strong>'+esc(a)+'</strong><span>'+esc(b)+'</span></article>').join("");
    const related=Object.entries(data).filter(([k,x])=>k!==key&&x.category===d.category);
    if(related.length<3)for(const item of Object.entries(data))if(item[0]!==key&&!related.some(([k])=>k===item[0])&&related.length<3)related.push(item);
