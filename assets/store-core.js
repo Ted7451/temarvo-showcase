@@ -29,13 +29,15 @@
       const url=new URL(config.checkoutUrl);
       if(url.protocol!=='https:'||url.username||url.password||url.hash||!url.hostname.includes('.')||url.hostname.endsWith('.test')||url.hostname.endsWith('.local')||url.hostname==='localhost')return '';
       const keys=sanitize(data,items);if(!keys.length)return '';
+      // WooCommerce review endpoint: transfer only selection IDs, never amounts or payment data.
+      url.searchParams.set('tvm_checkout','1');
       url.searchParams.set('themes',keys.join(','));
       return url.href;
     }catch{return '';}
   }
   function accountLink(config){
     if(!config?.checkoutEnabled||!config.accountUrl)return '';
-    try{const u=new URL(config.accountUrl);return u.protocol==='https:'&&u.hostname.includes('.')&&!u.hostname.endsWith('.test')&&!u.username&&!u.password?u.href:'';}catch{return '';}
+    try{const u=new URL(config.accountUrl),checkout=new URL(config.checkoutUrl);return u.protocol==='https:'&&u.origin===checkout.origin&&u.hostname.includes('.')&&!u.hostname.endsWith('.test')&&!u.hostname.endsWith('.local')&&!u.username&&!u.password&&!u.hash?u.href:'';}catch{return '';}
   }
   return {price,fmt,normalize,valid,sanitize,total,filter,checkoutLink,accountLink};
 });
