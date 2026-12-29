@@ -1,0 +1,41 @@
+(function(root,factory){
+  const api=factory();
+  if(typeof module==='object'&&module.exports)module.exports=api;
+  else root.TEMARVO_STORE_CORE=api;
+})(typeof window!=='undefined'?window:this,function(){
+  'use strict';
+  const price=d=>d.premium?2990:1990;
+  const fmt=(n,lang='tr')=>new Intl.NumberFormat(lang==='tr'?'tr-TR':'en-US',{maximumFractionDigits:0}).format(n)+' TL';
+  const normalize=s=>String(s??'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').trim();
+  const valid=(data,key)=>typeof key==='string'&&Object.prototype.hasOwnProperty.call(data,key);
+  const sanitize=(data,items)=>Array.isArray(items)?[...new Set(items.filter(k=>valid(data,k)))]:[];
+  const total=(data,items)=>sanitize(data,items).reduce((n,k)=>n+price(data[k]),0);
+  function filter(data,{query='',category='all',tier='all',sort='featured',labels={}}={}){
+    const words=normalize(query).split(/\s+/).filter(Boolean);
+    const rows=Object.entries(data).filter(([k,d])=>
+      (category==='all'||d.category===category)&&
+      (tier==='all'||(tier==='premium'?d.premium:!d.premium))&&
+      words.every(w=>normalize([k,d.name,d.descriptionTr,d.descriptionEn,d.category,labels[d.category]?.tr,labels[d.category]?.en,labels[d.category]?.terms].join(' ')).includes(w))
+    );
+    if(sort==='name')rows.sort((a,b)=>a[1].name.localeCompare(b[1].name,'tr'));
+    if(sort==='price-asc')rows.sort((a,b)=>price(a[1])-price(b[1]));
+    if(sort==='price-desc')rows.sort((a,b)=>price(b[1])-price(a[1]));
+    if(sort==='premium')rows.sort((a,b)=>Number(b[1].premium)-Number(a[1].premium));
+    return rows;
+  }
+  function checkoutLink(config,items,data){
+    if(!config?.checkoutEnabled||!config?.checkoutUrl)return '';
+    try{
+      const url=new URL(config.checkoutUrl);
+      if(url.protocol!=='https:'||url.username||url.password||url.hash||!url.hostname.includes('.')||url.hostname.endsWith('.test')||url.hostname.endsWith('.local')||url.hostname==='localhost')return '';
+      const keys=sanitize(data,items);if(!keys.length)return '';
+      url.searchParams.set('themes',keys.join(','));
+      return url.href;
+    }catch{return '';}
+  }
+  function accountLink(config){
+    if(!config?.checkoutEnabled||!config.accountUrl)return '';
+    try{const u=new URL(config.accountUrl);return u.protocol==='https:'&&u.hostname.includes('.')&&!u.hostname.endsWith('.test')&&!u.username&&!u.password?u.href:'';}catch{return '';}
+  }
+  return {price,fmt,normalize,valid,sanitize,total,filter,checkoutLink,accountLink};
+});

@@ -7,7 +7,7 @@
  const price=d=>d.premium?"2.990 TL":"1.990 TL";
  const plan=d=>d.premium?"Premium":tr?"Standart":"Standard";
  const catalog=tr?"index-tr.html":"index.html";
- const sales=tr?"commercial-tr.html":"commercial.html";
+ const sales=tr?"product.html":"product-en.html";
  const makeViewer=k=>"viewer.html?demo="+encodeURIComponent(k)+"&lang="+(tr?"tr":"en");
  const makeOffer=k=>sales+"?demo="+encodeURIComponent(k)+"&lang="+(tr?"tr":"en");
  const frame=document.querySelector("#demo-frame");
@@ -24,14 +24,14 @@
    const t=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
    t("back-gallery",tr?"← Temalar":"← Themes");t("demo-title","TEMARVO "+demo.name);
    t("current-plan",plan(demo));t("current-price",price(demo));t("demo-direct",tr?"Tam ekran ↗":"Full page ↗");
-   t("demo-buy",tr?"Satın alma bilgisi":"Purchase information");
+   t("demo-buy",tr?"Tema detayları ve sepet":"Theme details & cart");
    t("viewer-note",tr?"Etkileşimli statik demo · Gerçek WooCommerce siparişi veya ödeme işlemi yoktur.":"Interactive static demo · No real WooCommerce checkout or payment.");
    t("theme-select-label",tr?"Tema":"Theme");t("device-desktop",tr?"Masaüstü":"Desktop");t("device-tablet",tr?"Tablet":"Tablet");t("device-mobile",tr?"Mobil":"Mobile");
    const langLink=document.querySelector("#viewer-lang");if(langLink){langLink.textContent=tr?"EN":"TR";langLink.href="viewer.html?demo="+key+"&lang="+(tr?"en":"tr");}
    frame.src="demos/"+key+".html?lang="+(tr?"tr":"en");frame.title="TEMARVO "+demo.name+(tr?" tasarım önizlemesi":" design preview");
    document.querySelector("#demo-direct").href=frame.getAttribute("src");
    document.querySelector("#demo-buy").href=makeOffer(key);
-   document.querySelector("#back-gallery").href=catalog+"#demos";
+   document.querySelector("#back-gallery").href=catalog+"#catalog";
    select?.addEventListener("change",()=>{if(Object.hasOwn(data,select.value))location.href=makeViewer(select.value);});
    const controls=document.querySelectorAll("[data-width]");controls.forEach(b=>b.addEventListener("click",()=>{
      const width=b.dataset.width;if(!["100%","768px","390px","320px"].includes(width))return;
